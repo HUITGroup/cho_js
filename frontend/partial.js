@@ -1,4 +1,4 @@
-const API = 'http://localhost:8000';
+const API = 'http://192.168.100.43:8000';
 
 let currentUser = null;
 let activeHashtag = null; // string | null
