@@ -145,7 +145,7 @@ async def unlike_post(
 # ---------------------------------------------------------------------------
 
 @router.post(
-    "/posts/{post_id}/repost",
+    "/posts/repost",
     status_code=status.HTTP_201_CREATED,
     response_model=PostResponse,
 )

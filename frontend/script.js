@@ -35,7 +35,7 @@ async function request(method, path, body = null) {
 
 async function init() {
   renderAuth();
-  await Promise.all([loadTimeline()]);
+  await loadTimeline();
 }
 
 // ---------------------------------------------------------------------------
@@ -95,13 +95,12 @@ async function submitPost() {
   if (!body && !file) { alert('本文または画像を入力してください'); return; }
 
   const image_base64 = file ? await readDataURL(file) : null;
-  const hashtags = body ? [...body.matchAll(/#(\w+)/g)].map(m => m[1]) : [];
 
-  const data = await request('POST', '/api/posts', { username: currentUser, body, image_base64, hashtags });
+  const data = await request('POST', '/api/posts', { username: currentUser, body, image_base64 });
   if (data?.id) {
     $('post-body').value = '';
     $('post-image').value = '';
-    await Promise.all([loadTimeline()]);
+    await loadTimeline();
   }
 }
 
