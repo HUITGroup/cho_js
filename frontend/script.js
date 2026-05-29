@@ -35,7 +35,7 @@ async function request(method, path, body = null) {
 
 async function init() {
   renderAuth();
-  await Promise.all([loadTimeline(), loadHashtagList()]);
+  await Promise.all([loadTimeline()]);
 }
 
 // ---------------------------------------------------------------------------
@@ -73,7 +73,7 @@ function renderAuth() {
 // ---------------------------------------------------------------------------
 
 async function loadTimeline() {
-  const qs = activeHashtag ? `?hashtag=${encodeURIComponent(activeHashtag)}` : '';
+  const qs = currentUser ? `?username=${currentUser}` : '';
   const posts = await request('GET', '/api/posts' + qs);
 
   const tl = $('timeline');
@@ -101,7 +101,7 @@ async function submitPost() {
   if (data?.id) {
     $('post-body').value = '';
     $('post-image').value = '';
-    await Promise.all([loadTimeline(), loadHashtagList()]);
+    await Promise.all([loadTimeline()]);
   }
 }
 
@@ -119,8 +119,9 @@ function readDataURL(file) {
 
 async function toggleLike(postId, liked) {
   if (!currentUser) { alert('ログインが必要です'); return; }
-  const method = liked ? 'DELETE' : 'POST';
-  await request(method, `/api/posts/like`, {username: currentUser, post_id: postId});
+  const path = liked ? '/api/posts/unlike' : '/api/posts/like';
+
+  await request('POST', path, {username: currentUser, post_id: postId});
   loadTimeline();
 }
 
@@ -133,32 +134,6 @@ async function doRepost(postId) {
 async function doDelete(postId) {
   if (!confirm('この投稿を削除しますか？')) return;
   await request('DELETE', `/api/posts/${postId}`);
-  loadTimeline();
-}
-
-// ---------------------------------------------------------------------------
-// ハッシュタグ
-// ---------------------------------------------------------------------------
-
-async function loadHashtagList() {
-  const tags = await request('GET', '/api/hashtags');
-  const list = $('hashtag-list');
-  list.replaceChildren();
-  for (const tag of (tags ?? [])) {
-    const li = el('li', {}, '#' + tag);
-    li.onclick = () => { activeHashtag = tag; $('search-input').value = tag; loadTimeline(); };
-    list.appendChild(li);
-  }
-}
-
-function doSearch() {
-  activeHashtag = $('search-input').value.replace(/^#/, '').trim() || null;
-  loadTimeline();
-}
-
-function clearSearch() {
-  activeHashtag = null;
-  $('search-input').value = '';
   loadTimeline();
 }
 
@@ -249,8 +224,6 @@ document.addEventListener('DOMContentLoaded', () => {
   $('logout-btn').onclick = logout;
   $('refresh-btn').onclick = loadTimeline;
   $('post-btn').onclick   = submitPost;
-  $('search-btn').onclick = doSearch;
-  $('clear-btn').onclick  = clearSearch;
 
   init();
 });

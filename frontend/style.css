@@ -111,26 +111,6 @@ button:hover {
   flex: 1;
 }
 
-/* ハッシュタグ一覧 */
-#hashtag-list {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-#hashtag-list li {
-  cursor: pointer;
-  font-size: 12px;
-  background: #eef;
-  border-radius: 3px;
-  padding: 2px 6px;
-}
-
-#hashtag-list li:hover {
-  background: #ddf;
-}
-
 /* 投稿カード */
 article.post {
   background: #fff;

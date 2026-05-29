@@ -115,7 +115,7 @@ async def like_post(
     return LikeCountResponse(like_count=like_count)
 
 
-@router.delete("/posts/{post_id}/like", response_model=LikeCountResponse)
+@router.post("/posts/unlike", response_model=LikeCountResponse)
 async def unlike_post(
     req: LikeRepostRequest
 ) -> LikeCountResponse:

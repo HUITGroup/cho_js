@@ -17,6 +17,7 @@ app.include_router(router)
 _cors_origins: str = os.getenv("CORS_ORIGINS", "http://localhost:5500")
 origins: list[str] = [o.strip() for o in _cors_origins.split(",")]
 origins.append(r"http://192\.168\.\d+\.\d+(:\d+)?")
+origins.append("http://127.0.0.1:5500")
 
 app.add_middleware(
     CORSMiddleware,
