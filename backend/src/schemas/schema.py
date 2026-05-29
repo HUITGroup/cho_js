@@ -10,10 +10,14 @@ class LoginRequest(BaseModel):
 class CreatePostRequest(BaseModel):
     """投稿作成リクエスト"""
 
+    username: str
     body: str | None = None
     image_base64: str | None = None
     hashtags: list[str] = []
 
+class LikeRepostRequest(BaseModel):
+    username: str
+    post_id: int
 
 class UserResponse(BaseModel):
     """ユーザー情報レスポンス"""

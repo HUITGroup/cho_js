@@ -1,6 +1,6 @@
 const API = 'http://localhost:8000';
 
-let currentUser = null;   // { id, username } | null
+let currentUser = null;
 let activeHashtag = null; // string | null
 
 // ---------------------------------------------------------------------------
@@ -8,14 +8,20 @@ let activeHashtag = null; // string | null
 // ---------------------------------------------------------------------------
 
 async function request(method, path, body = null) {
-  const opts = { method, credentials: 'include' };
+  const opts = {
+    method: method,
+    credentials: 'include'
+  };
+
   if (body !== null) {
-    opts.headers = { 'Content-Type': 'application/json' };
+    opts.headers = {
+      'Content-Type': 'application/json'
+    };
     opts.body = JSON.stringify(body);
   }
+
   try {
     const res = await fetch(API + path, opts);
-    if (res.status === 204) return null;
     return await res.json();
   } catch (e) {
     console.error(method, path, e);
@@ -28,8 +34,6 @@ async function request(method, path, body = null) {
 // ---------------------------------------------------------------------------
 
 async function init() {
-  const me = await request('GET', '/api/auth/me');
-  if (me?.id) currentUser = me;
   renderAuth();
   await Promise.all([loadTimeline(), loadHashtagList()]);
 }
@@ -39,29 +43,28 @@ async function init() {
 // ---------------------------------------------------------------------------
 
 async function login() {
-  const username = $('login-input').value.trim();
-  if (!username) return;
-  const data = await request('POST', '/api/auth/login', { username });
-  if (data?.id) {
-    currentUser = data;
-    renderAuth();
-    loadTimeline();
-  }
+  currentUser = $('login-input').value.trim();
+  renderAuth();
+  loadTimeline();
 }
 
 async function logout() {
-  await request('POST', '/api/auth/logout');
   currentUser = null;
   renderAuth();
   loadTimeline();
 }
 
 function renderAuth() {
-  $('login-section').hidden  = !!currentUser;
-  $('user-section').hidden   = !currentUser;
-  $('post-form').hidden      = !currentUser;
-  if (currentUser) {
-    $('current-user').textContent = '@' + currentUser.username;
+  if(currentUser == null){
+    $('login-section').style.display = 'block';
+    $('user-section').style.display = 'none';
+    $('post-form').style.display = 'none';
+    $('current-user').textContent = '';
+  } else {
+    $('login-section').style.display = 'none';
+    $('user-section').style.display = 'block';
+    $('post-form').style.display = 'block';
+    $('current-user').textContent = '@' + currentUser;
   }
 }
 
@@ -72,6 +75,7 @@ function renderAuth() {
 async function loadTimeline() {
   const qs = activeHashtag ? `?hashtag=${encodeURIComponent(activeHashtag)}` : '';
   const posts = await request('GET', '/api/posts' + qs);
+
   const tl = $('timeline');
   tl.replaceChildren();
   if (!posts?.length) {
@@ -93,7 +97,7 @@ async function submitPost() {
   const image_base64 = file ? await readDataURL(file) : null;
   const hashtags = body ? [...body.matchAll(/#(\w+)/g)].map(m => m[1]) : [];
 
-  const data = await request('POST', '/api/posts', { body, image_base64, hashtags });
+  const data = await request('POST', '/api/posts', { username: currentUser, body, image_base64, hashtags });
   if (data?.id) {
     $('post-body').value = '';
     $('post-image').value = '';
@@ -116,7 +120,7 @@ function readDataURL(file) {
 async function toggleLike(postId, liked) {
   if (!currentUser) { alert('ログインが必要です'); return; }
   const method = liked ? 'DELETE' : 'POST';
-  await request(method, `/api/posts/${postId}/like`);
+  await request(method, `/api/posts/like`, {username: currentUser, post_id: postId});
   loadTimeline();
 }
 
@@ -247,9 +251,6 @@ document.addEventListener('DOMContentLoaded', () => {
   $('post-btn').onclick   = submitPost;
   $('search-btn').onclick = doSearch;
   $('clear-btn').onclick  = clearSearch;
-
-  $('login-input').addEventListener('keydown',  e => e.key === 'Enter' && login());
-  $('search-input').addEventListener('keydown', e => e.key === 'Enter' && doSearch());
 
   init();
 });

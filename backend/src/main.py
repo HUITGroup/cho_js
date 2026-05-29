@@ -14,8 +14,9 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(router)
 
 # allow_credentials=True の場合 allow_origins=["*"] は使用不可のため明示指定
-_cors_origins: str = os.getenv("CORS_ORIGINS", "http://localhost:3000")
+_cors_origins: str = os.getenv("CORS_ORIGINS", "http://localhost:5500")
 origins: list[str] = [o.strip() for o in _cors_origins.split(",")]
+origins.append(r"http://192\.168\.\d+\.\d+(:\d+)?")
 
 app.add_middleware(
     CORSMiddleware,
