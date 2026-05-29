@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>オレオレSNS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+
+    <!-- 左サイドバー -->
+    <aside class="sidebar">
+
+      <!-- ログイン / ユーザー情報 -->
+      <section class="card" id="login-section">
+        <h3>ログイン</h3>
+        <input id="login-input" type="text" placeholder="ユーザー名">
+        <button id="login-btn">ログイン</button>
+      </section>
+
+      <section class="card" id="user-section" hidden>
+        <p id="current-user"></p>
+        <button id="logout-btn">ログアウト</button>
+      </section>
+
+      <!-- 更新 -->
+      <section class="card">
+        <button id="refresh-btn">タイムラインを更新</button>
+      </section>
+
+      <!-- ハッシュタグ検索 -->
+      <section class="card">
+        <h3>タグ検索</h3>
+        <div class="search-row">
+          <input id="search-input" type="text" placeholder="#タグ名">
+          <button id="search-btn">検索</button>
+        </div>
+        <button id="clear-btn">クリア</button>
+        <ul id="hashtag-list"></ul>
+      </section>
+
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <main class="main">
+
+      <!-- 投稿フォーム (ログイン時のみ表示) -->
+      <section class="card" id="post-form" hidden>
+        <textarea id="post-body" placeholder="いま何してる？  (#タグ で自動タグ付け)"></textarea>
+        <div class="post-form-footer">
+          <input id="post-image" type="file" accept="image/*">
+          <button id="post-btn">投稿</button>
+        </div>
+      </section>
+
+      <!-- タイムライン -->
+      <div id="timeline"></div>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
